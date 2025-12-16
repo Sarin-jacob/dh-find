@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Redirecting…</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      display: flex;
+      height: 100vh;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="status">Looking for <b>dh</b> on the local network…</div>
+
+  <script>
+    const HOST = "dh.local";
+    const PORT = 8000;
+    const TIMEOUT_MS = 3000;
+
+    function tryRedirect() {
+      const url = `http://${HOST}:${PORT}/`;
+
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+      // We don't care about response content, only whether it connects
+      fetch(url, {
+        mode: "no-cors", // avoid CORS blocking
+        signal: controller.signal
+      })
+        .then(() => {
+          clearTimeout(timeout);
+          window.location.href = url;
+        })
+        .catch(() => {
+          clearTimeout(timeout);
+          document.getElementById("status").innerHTML =
+            "❌ Could not find <b>dh</b> via mDNS.<br>Make sure it is online and mDNS is enabled.";
+        });
+    }
+
+    tryRedirect();
+  </script>
+</body>
+</html>
